@@ -1,0 +1,11 @@
+three.js r187 (paquet npm three@0.187.0), copie locale.
+Licence MIT : three-LICENCE-MIT.txt.
+
+Pourquoi en local : la page fonctionne sans réseau (salle de classe, train,
+réseau filtré) et la version ne change jamais sous vos pieds.
+
+- three.module.js importe three.core.js : gardez les deux fichiers ensemble.
+- addons/ contient les modules complémentaires utilisés dans M17
+  (OrbitControls, RoomEnvironment, GLTFLoader et ses deux utilitaires,
+  WebGL). Il en manque un ? Copiez-le depuis examples/jsm/ du paquet three
+  0.187.0, au même chemin.

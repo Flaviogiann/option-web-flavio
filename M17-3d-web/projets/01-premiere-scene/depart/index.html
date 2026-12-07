@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma première scène 3D — M17</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- three.js r187 est copié dans js/vendor/ (licence MIT jointe) : la page
+       fonctionne sans réseau et la version ne change pas. -->
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.module.js", "three/addons/": "./js/vendor/addons/" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="entete container">
+    <h1>Ma première scène 3D</h1>
+    <p>Six pièces, assemblées une par une.</p>
+  </header>
+  <main class="container">
+    <div class="scene" id="scene"></div>
+  </main>
+</body>
+</html>

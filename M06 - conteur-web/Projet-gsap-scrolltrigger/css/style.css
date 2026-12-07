@@ -1,0 +1,265 @@
+/* =========================================================
+   La Descente — feuille de style
+   Ordre : 1. variables  2. base  3. scènes  4. textes
+           5. interface  6. responsive  7. accessibilité
+   ========================================================= */
+
+/* ---------- 1. Variables (la palette du cahier des charges) ---------- */
+
+:root {
+  --noir:    #07080a;   /* fond général */
+  --nuit:    #101a1e;   /* forêt */
+  --roche:   #26323a;   /* grotte */
+  --eau:     #0a2433;   /* ruines englouties */
+  --lueur:   #79d7d0;   /* lumière mystérieuse */
+  --lumiere: #f1b66a;   /* lumière finale */
+  --texte:   #f2f0e9;
+
+  --titre-police: "Cinzel", Georgia, serif;
+  --texte-police: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--noir);
+  color: var(--texte);
+  font-family: var(--texte-police);
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;   /* évite une barre horizontale quand les calques bougent */
+}
+
+img { display: block; }
+
+/* ---------- 3. Les scènes ---------- */
+
+/* Le plateau reste épinglé à l'écran pendant tout le récit.
+   Il fait exactement une hauteur d'écran ; les scènes s'empilent dedans. */
+.story__stage {
+  position: relative;
+  height: 100svh;
+  overflow: clip;
+}
+
+/* Les 8 scènes occupent toutes le même espace, l'une par-dessus l'autre.
+   Le JavaScript les fait apparaître en fondu à tour de rôle.
+
+   L'opacité de départ n'est PAS mise ici mais en JavaScript : si le CSS
+   cachait les scènes, elles resteraient invisibles quand les animations
+   sont désactivées (voir le repli en bas de fichier). */
+.scene {
+  position: absolute;      /* empilées au même endroit */
+  inset: 0;
+  overflow: clip;          /* le zoom du fond ne déborde pas */
+  isolation: isolate;      /* les z-index restent internes à la scène */
+  display: flex;
+  align-items: center;
+}
+
+/* Le fond et les calques remplissent toute la scène */
+.scene__background,
+.scene__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Un calque est décoratif : il ne doit jamais bloquer un clic */
+.scene__layer { pointer-events: none; }
+
+/* --- Détourage des calques par mode de fusion ---
+   Les images générées n'ont pas de transparence. Plutôt que de les
+   détourer dans Photoshop, on laisse le navigateur ignorer leur fond uni.
+
+   screen   : le NOIR devient invisible (brume et poussière, blanc sur noir)
+   multiply : le BLANC devient invisible (arbres, silhouettes noires sur blanc)
+
+   Ça fonctionne parce que .scene a « isolation: isolate » : le mélange
+   reste enfermé dans sa scène et ne déborde pas sur le reste de la page. */
+
+/* Générés sur fond NOIR : screen rend le noir invisible */
+.scene__layer--brume,
+.scene__layer--poussiere { mix-blend-mode: screen; }
+
+/* Généré sur fond BLANC : multiply rend le blanc invisible */
+.scene__layer--arbres    { mix-blend-mode: multiply; }
+
+/* Dosage propre à chaque calque */
+.scene__layer--brume     { opacity: .18; }  /* nappe très dense : on la garde discrète */
+.scene__layer--poussiere { opacity: .45; }  /* particules fines : elles peuvent ressortir */
+.scene__layer--arbres    { opacity: .85; }
+
+/* Voile sombre : garantit la lisibilité du texte par-dessus l'image */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right,
+              rgba(7, 8, 10, .82) 0%,
+              rgba(7, 8, 10, .45) 45%,
+              rgba(7, 8, 10, .05) 100%);
+  pointer-events: none;
+}
+
+/* Le texte passe au-dessus du voile */
+.scene__content {
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+  padding: clamp(1.5rem, 6vw, 7rem);
+  text-shadow: 0 2px 12px rgba(7, 8, 10, .8);
+}
+
+/* Scènes sans image : une couleur de fond suffit */
+.scene--intro { background: var(--noir); text-align: center; justify-content: center; }
+.scene--intro::after { display: none; }
+
+/* Le prologue est un écran-titre, pas une colonne de lecture.
+   La mesure de 34rem, pensée pour des paragraphes, était trop étroite pour le
+   titre : « Descente » n'y tenait pas. Un mot plus large que son conteneur ne
+   se centre pas, il démarre à gauche et déborde à droite — les deux lignes du
+   titre paraissaient alors décalées l'une par rapport à l'autre. */
+.scene--intro .scene__content { max-width: 60rem; }
+
+/* ---------- 4. Textes ---------- */
+
+h1, h2 {
+  font-family: var(--titre-police);
+  font-weight: 500;
+  line-height: 1.15;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(2.5rem, 9vw, 5.5rem); letter-spacing: .08em; }
+h2 { font-size: clamp(1.8rem, 5vw, 3.2rem); }
+
+.scene__eyebrow {
+  margin: 0 0 .75rem;
+  font-size: .8rem;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--lueur);
+}
+
+.scene__quote { font-style: italic; opacity: .85; }
+
+.scene__hint {
+  margin-top: 3rem;
+  font-size: .85rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  opacity: .5;
+}
+
+/* Le texte gravé de l'avertissement : centré, par-dessus toute la scène */
+.scene__warning {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 1rem;
+
+  font-family: var(--titre-police);
+  font-size: clamp(1.6rem, 6vw, 4rem);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--texte);
+  text-shadow: 0 0 30px rgba(7, 8, 10, .9);
+
+  opacity: 0;             /* GSAP le fera apparaître */
+  pointer-events: none;
+}
+
+/* ---------- 5. Interface ---------- */
+
+/* Barre de progression, fixée en haut de l'écran */
+.progress {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 100;
+  background: rgba(242, 240, 233, .12);
+}
+
+.progress__bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--lueur);
+  transform: scaleX(0);          /* vide au départ */
+  transform-origin: left center; /* se remplit vers la droite */
+}
+
+/* Voile noir plein écran, invisible au repos.
+   Il sert au rebouclage : le scrub ramène la timeline de la fin au début
+   en une seconde, ce qui rejouerait tout le récit à l'envers en accéléré.
+   Le voile couvre ce rembobinage. z-index 200 : au-dessus de la barre
+   de progression, qui se viderait elle aussi à vue. */
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--noir);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Crédits, en bas de la dernière scène : discrets, ils ne doivent pas
+   concurrencer le texte du récit. */
+.credits {
+  margin-top: 2.5rem;
+  font-size: .8rem;
+  opacity: .45;
+  line-height: 1.8;
+}
+
+/* ---------- 6. Responsive ---------- */
+
+@media (max-width: 700px) {
+  /* Sur mobile le texte est centré verticalement, jamais collé au bord */
+  .scene__content { max-width: 100%; padding: 1.5rem; }
+
+  /* Voile plus uniforme : sur petit écran le texte couvre toute la largeur */
+  .scene::after {
+    background: linear-gradient(to bottom, rgba(7, 8, 10, .45), rgba(7, 8, 10, .8));
+  }
+
+  /* On recadre les images pour garder le sujet visible en portrait */
+  .scene__background { object-position: center; }
+}
+
+/* ---------- 7. Accessibilité : mouvements réduits ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Indispensable : sans animation, des scènes empilées ne montreraient
+     que la dernière. On les remet donc à la suite, en page normale.
+     Le JavaScript, de son côté, ne crée alors aucun épinglage. */
+  .story__stage { height: auto; overflow: visible; }
+
+  .scene {
+    position: relative;
+    inset: auto;
+    min-height: 100svh;
+  }
+
+  /* Sans animation, l'avertissement doit rester lisible */
+  .scene__warning { opacity: 1; }
+}

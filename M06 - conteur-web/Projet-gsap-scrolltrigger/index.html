@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Descente</title>
+  <meta name="description" content="Une histoire interactive où le défilement devient le mouvement de la caméra.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Barre de progression : montre où on en est dans la descente -->
+  <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
+
+  <!-- Voile noir : couvre le retour au début, quand le récit reboucle. -->
+  <div class="voile" aria-hidden="true"></div>
+
+  <main class="story">
+
+    <!-- Le plateau : il reste épinglé à l'écran pendant tout le récit.
+         Les 8 scènes sont empilées dedans, au même endroit ; le scroll
+         les fait apparaître l'une après l'autre en fondu. -->
+    <div class="story__stage">
+
+      <!-- ================= 1. PROLOGUE ================= -->
+      <section class="scene scene--intro" data-duree="0.8" aria-labelledby="titre-intro">
+        <div class="scene__content">
+          <p class="scene__eyebrow">Une histoire à faire défiler</p>
+          <h1 id="titre-intro">La Descente</h1>
+          <p class="scene__quote">« Je ne sais pas depuis combien de temps je descends. »</p>
+          <p class="scene__hint">Défilez pour commencer</p>
+        </div>
+      </section>
+
+      <!-- ================= 2. LA FORÊT ================= -->
+      <section class="scene scene--forest" data-duree="1.2" aria-labelledby="titre-foret">
+        <img class="scene__background" src="images/scenes/foret-fond.webp" fetchpriority="high"
+             alt="Une forêt de sapins la nuit ; une lueur bleue au bout d'un sentier entre les troncs.">
+        <!-- Quatre calques, du plus lointain au plus proche.
+             L'ordre HTML fait l'empilement, data-vitesse fait la profondeur.
+             Le brouillard monte ; les arbres s'écartent vers l'extérieur du cadre,
+             comme quand on avance entre les troncs. -->
+        <img class="scene__layer scene__layer--brume" src="images/calques/brume.webp"
+             data-vitesse="8" alt="" aria-hidden="true">
+        <img class="scene__layer scene__layer--arbres" src="images/calques/arbre-loin.webp"
+             data-vitesse="5" data-direction="gauche" alt="" aria-hidden="true">
+        <img class="scene__layer scene__layer--arbres" src="images/calques/arbre-milieu.webp"
+             data-vitesse="10" data-direction="droite" alt="" aria-hidden="true">
+        <img class="scene__layer scene__layer--arbres" src="images/calques/arbre-proche.webp"
+             data-vitesse="18" data-direction="droite" alt="" aria-hidden="true">
+
+        <div class="scene__content">
+          <p class="scene__eyebrow">La forêt</p>
+          <h2 id="titre-foret">La nuit ne fait pas de bruit.</h2>
+          <p>Une lueur passe entre les troncs. Elle dessine un sentier que je n'avais jamais vu.</p>
+        </div>
+      </section>
+
+      <!-- ================= 3. L'ENTRÉE ================= -->
+      <section class="scene scene--entrance" data-duree="0.9" aria-labelledby="titre-entree">
+        <img class="scene__background" data-src="images/scenes/entree-fond.webp"
+             alt="Vu de dessus, un escalier de pierre s'enfonce entre deux rochers et disparaît dans le noir.">
+        <img class="scene__layer scene__layer--brume" src="images/calques/brume.webp"
+             data-vitesse="15" alt="" aria-hidden="true">
+
+        <div class="scene__content">
+          <p class="scene__eyebrow">L'entrée</p>
+          <h2 id="titre-entree">Le sol s'ouvre.</h2>
+          <p>Des marches taillées descendent dans le noir. La lune s'arrête au bord.</p>
+        </div>
+      </section>
+
+      <!-- ================= 4. LE PASSAGE + L'AVERTISSEMENT ================= -->
+      <section class="scene scene--cave" data-duree="1.5" aria-labelledby="titre-grotte">
+        <img class="scene__background" data-src="images/scenes/grotte-fond.webp"
+             alt="Un tunnel de roche humide qui se resserre vers une ouverture éclairée en bleu.">
+        <img class="scene__layer scene__layer--poussiere" src="images/calques/poussiere.webp"
+             data-vitesse="30" alt="" aria-hidden="true">
+
+        <div class="scene__content">
+          <p class="scene__eyebrow">Sous la surface</p>
+          <h2 id="titre-grotte">Les murs se resserrent.</h2>
+          <p>Quelqu'un est passé ici avant moi. Les traces sur la roche ne sont pas récentes.</p>
+        </div>
+
+        <!-- Le moment fort de la scène : le texte gravé apparaît plus tard -->
+        <p class="scene__warning">Ne descends pas plus loin</p>
+      </section>
+
+      <!-- ================= 5. LA CITÉ SOUTERRAINE ================= -->
+      <section class="scene scene--city" data-duree="1.3" aria-labelledby="titre-cite">
+        <img class="scene__background" data-src="images/scenes/cite-fond.webp"
+             alt="Une cité abandonnée au fond d'une immense cavité : des tours et un pont de pierre, éclairés en bleu.">
+        <img class="scene__layer scene__layer--brume" src="images/calques/brume.webp"
+             data-vitesse="12" alt="" aria-hidden="true">
+
+        <div class="scene__content">
+          <p class="scene__eyebrow">La cité</p>
+          <h2 id="titre-cite">Ce n'était pas une grotte.</h2>
+          <p>Des tours, des ponts, des fenêtres. Et, très loin, des lumières qui s'allument une à une.</p>
+        </div>
+      </section>
+
+      <!-- ================= 6. LES RUINES ENGLOUTIES ================= -->
+      <section class="scene scene--water" data-duree="1.2" aria-labelledby="titre-eau">
+        <img class="scene__background" data-src="images/scenes/eau-fond.webp"
+             alt="Des colonnes et des arches antiques à moitié immergées, reflétées dans une eau immobile.">
+        <img class="scene__layer scene__layer--poussiere" src="images/calques/poussiere.webp"
+             data-vitesse="20" alt="" aria-hidden="true">
+
+        <div class="scene__content">
+          <p class="scene__eyebrow">Les ruines</p>
+          <h2 id="titre-eau">L'eau a pris le reste.</h2>
+          <p>Elle est immobile. Les colonnes tiennent encore, et se reflètent comme si rien ne s'était passé.</p>
+        </div>
+      </section>
+
+      <!-- ================= 7. LE FOND (dernière scène) ================= -->
+      <section class="scene scene--light" data-duree="1" aria-labelledby="titre-lumiere">
+        <img class="scene__background" data-src="images/scenes/lumiere-fond.webp"
+             alt="Une ouverture dans la roche d'où sort une lumière dorée, au fond de la grotte.">
+
+        <div class="scene__content">
+          <p class="scene__eyebrow">Le fond</p>
+          <h2 id="titre-lumiere">Quelque chose éclaire.</h2>
+          <p>La lumière est chaude. Elle ne bouge pas. On dirait une sortie.</p>
+          <p class="scene__hint">Continuez à défiler pour recommencer</p>
+          <p class="credits">
+            Flavio Giannattasio · Option WEB · M06<br>
+            Animations : GSAP 3.13 + ScrollTrigger
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- L'ordre compte : GSAP, puis ScrollTrigger, puis notre code -->
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/ScrollTrigger.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
